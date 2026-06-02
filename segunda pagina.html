@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orbital Timeline</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="quarta.css">
+</head>
+<body class="bg-black overflow-hidden m-0 font-sans text-white">
+  
+  <div id="container" class="w-full h-screen flex flex-col items-center justify-center bg-black overflow-hidden relative cursor-default">
+    
+    <!-- Title Section -->
+    <div class="absolute top-20 left-1/2 -translate-x-1/2 z-50 text-center">
+      <h1 class="text-4xl md:text-5xl font-bold tracking-[0.2em] text-white uppercase" style="text-shadow: 0 0 20px rgba(255,255,255,0.3);">Habilidades</h1>
+    </div>
+
+    <div class="relative w-full max-w-4xl h-full flex items-center justify-center">
+      
+      <div id="orbit" class="absolute w-full h-full flex items-center justify-center perspective-[1000px]">
+        
+        <!-- Central glowing core -->
+        <div class="absolute w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 via-blue-500 to-teal-500 animate-pulse flex items-center justify-center z-10">
+            <div class="absolute w-20 h-20 rounded-full border border-white/20 animate-ping opacity-70"></div>
+            <div class="absolute w-24 h-24 rounded-full border border-white/10 animate-ping opacity-50" style="animation-delay: 0.5s"></div>
+            <div class="w-8 h-8 rounded-full bg-white/80 backdrop-blur-md"></div>
+        </div>
+        
+        <!-- Orbit ring -->
+        <div class="absolute w-96 h-96 rounded-full border border-white/10"></div>
+        
+        <!-- Nodes Container -->
+        <div id="nodes-container" class="absolute inset-0"></div>
+        
+      </div>
+
+    </div>
+  </div>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="quarta.js"></script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Identidade Visual — Oryzo</title>
+  <script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-title: #000000;
+      --blue-text:  #111111;
+      --blue-muted: rgba(0, 0, 0, 0.5);
+      --glass-border: rgba(0, 0, 0, 0.15);
+      --glass-bg: rgba(0, 0, 0, 0.05);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    /* ── Spline ── */
+    
+    spline-viewer::part(logo) { display: none !important; }
+    spline-viewer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+
+    /* ── UI ── */
+    #ui {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* ─── TÍTULO — topo centralizado ─── */
+    .top-title {
+      position: absolute;
+      top: 2.8rem;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0;
+    }
+
+    .eyebrow {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--blue-muted);
+    }
+
+    .page-title {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--blue-title);
+    }
+
+    /* ─── TEXTO — esquerda, meio vertical ─── */
+    .left-panel {
+      position: absolute;
+      left: 3.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      max-width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      opacity: 0;
+    }
+
+    .left-label {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--blue-muted);
+    }
+
+    .page-subtitle {
+      font-size: 1.05rem;
+      font-weight: 400;
+      line-height: 1.75;
+      color: var(--blue-text);
+    }
+
+    /* ─── ÍCONES — direita, meio vertical ─── */
+    .right-panel {
+      position: absolute;
+      right: 3.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1rem;
+      pointer-events: all;
+      opacity: 0;
+    }
+
+    .icon-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: default;
+    }
+
+    /* Tooltip à esquerda do ícone */
+    .icon-tooltip {
+      position: absolute;
+      right: calc(100% + 0.8rem);
+      top: 50%;
+      transform: translateY(-50%) translateX(6px);
+      white-space: nowrap;
+      background: rgba(5, 15, 25, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--blue-title);
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .icon-item:hover .icon-tooltip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    /* Botão ícone */
+    .icon-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      transition: border-color 0.3s, background 0.3s, transform 0.3s;
+      flex-shrink: 0;
+    }
+
+    .icon-item:hover .icon-btn {
+      border-color: rgba(0, 0, 0, 0.3);
+      background: rgba(0, 0, 0, 0.08);
+      transform: scale(1.1);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: rgba(0, 0, 0, 0.5);
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.3s;
+    }
+
+    .icon-item:hover .icon-btn svg {
+      stroke: var(--blue-title);
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate(0, calc(-50% + 12px)); }
+      to   { opacity: 1; transform: translate(0, -50%); }
+    }
+    @keyframes fadeLeft {
+      from { opacity: 0; transform: translate(10px, -50%); }
+      to   { opacity: 1; transform: translate(0, -50%); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Spline 3D -->
+  <spline-viewer
+    url="https://prod.spline.design/ipZ2KI1ECsGOD7a2/scene.splinecode"
+    loading-anim-type="none"
+  ></spline-viewer>
+
+  <!-- UI overlay -->
+  <div id="ui">
+
+    <!-- Título — topo centralizado -->
+    <div class="top-title">
+      <h1 class="page-title" id="page-title">Identidade Visual</h1>
+    </div>
+
+    <!-- Texto — esquerda -->
+    <div class="left-panel">
+      <p class="page-subtitle">
+        Criamos identidades visuais que traduzem a essência da sua marca em cores, formas e elementos únicos, tornando sua presença mais profissional, memorável e reconhecida.
+      </p>
+    </div>
+
+    <!-- Ícones — direita -->
+    <div class="right-panel">
+
+      <!-- Logotipo -->
+      <div class="icon-item">
+        <div class="icon-tooltip">Logotipo — o símbolo que representa sua marca</div>
+        <div class="icon-btn">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+        </div>
+      </div>
+
+      <!-- Paleta de cores -->
+      <div class="icon-item">
+        <div class="icon-tooltip">Paleta de cores — harmonia visual da marca</div>
+        <div class="icon-btn">
+          <svg viewBox="0 0 24 24"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10c0 1.657-1.343 3-3 3h-1.5a1.5 1.5 0 0 0 0 3H19"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="16.5" cy="11.5" r="1"/></svg>
+        </div>
+      </div>
+
+      <!-- Tipografia -->
+      <div class="icon-item">
+        <div class="icon-tooltip">Tipografia — fontes que comunicam personalidade</div>
+        <div class="icon-btn">
+          <svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+        </div>
+      </div>
+
+      <!-- Aplicações -->
+      <div class="icon-item">
+        <div class="icon-tooltip">Aplicações — uso da marca em diferentes mídias</div>
+        <div class="icon-btn">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+      </div>
+
+      <!-- Manual da marca -->
+      <div class="icon-item">
+        <div class="icon-tooltip">Manual da marca — guia completo de uso visual</div>
+        <div class="icon-btn">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <script src="nav.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script>
+    // Initial page transition
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('reverse') === 'true') {
+        // Coming from precificacao (horizontal backwards slide)
+        gsap.set("body", { x: "-100vw", opacity: 0 });
+        window.history.replaceState({}, document.title, window.location.pathname);
+        gsap.to("body", { x: "0vw", opacity: 1, duration: 1, ease: "power2.inOut", clearProps: "transform,opacity" });
+    } else {
+        // Entering over the top (sliding up from bottom)
+        gsap.set("body", { y: "100vh", opacity: 0 });
+        gsap.to("body", { y: "0vh", opacity: 1, duration: 1.2, ease: "power2.out", clearProps: "transform,opacity" });
+    }
+
+    // Scroll Transition Logic:
+    // State 1: Planeta (UI hidden)
+    // State 2: Identidade Visual (UI visible)
+    // State 3: Planeta novamente (UI hidden) → precificacao.html
+    let currentState = 1;
+    let isNavigating = false;
+    
+    if (urlParams.get('reverse') === 'true') {
+        currentState = 2;
+        gsap.set(".top-title, .left-panel, .right-panel", { opacity: 1 });
+    }
+    let accumulatedScrollDown = 0;
+    let accumulatedScrollUp = 0;
+
+    const uiElements = [".top-title", ".left-panel", ".right-panel"];
+
+    // Split title for letter animation
+    const titleEl = document.getElementById("page-title");
+    let letters = [];
+    if (titleEl) {
+      const originalText = titleEl.textContent.trim();
+      titleEl.innerHTML = "";
+      Array.from(originalText).forEach((char) => {
+        const span = document.createElement("span");
+        span.innerHTML = char === " " ? "&nbsp;" : char;
+        span.style.display = "inline-block";
+        titleEl.appendChild(span);
+        letters.push(span);
+      });
+    }
+
+    window.addEventListener('wheel', (e) => {
+      if (isNavigating) return;
+      e.preventDefault();
+
+      if (e.deltaY > 0) {
+        accumulatedScrollUp = 0;
+        accumulatedScrollDown += e.deltaY;
+        if (accumulatedScrollDown > 300) {
+          accumulatedScrollDown = 0;
+          if (currentState === 1) {
+            currentState = 2;
+            gsap.to(".top-title", { opacity: 1, y: 0, duration: 1.4, ease: "power2.out" });
+            gsap.to(".left-panel", { opacity: 1, y: "-50%", duration: 1.4, ease: "power2.out", delay: 0.3 });
+            gsap.to(".right-panel", { opacity: 1, x: 0, duration: 1.4, ease: "power2.out", delay: 0.5 });
+            if (letters.length > 0) gsap.fromTo(letters, { y: -50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, stagger: 0.04, ease: "back.out(2)" });
+          } else if (currentState === 2) {
+            isNavigating = true;
+            gsap.to("body", { x: "-100vw", opacity: 0, duration: 1.2, ease: "power2.inOut", onComplete: () => { window.location.href = "precificacao.html"; } });
+          }
+        }
+      } else if (e.deltaY < 0) {
+        accumulatedScrollDown = 0;
+        accumulatedScrollUp += Math.abs(e.deltaY);
+        if (accumulatedScrollUp > 300) {
+          accumulatedScrollUp = 0;
+          if (currentState === 2) {
+            currentState = 1;
+            gsap.to(uiElements, { opacity: 0, duration: 1.0, ease: "power2.inOut" });
+          } else if (currentState === 1) {
+            isNavigating = true;
+            gsap.to("body", { scale: 0.9, opacity: 0, duration: 0.8, ease: "power2.inOut", onComplete: () => window.location.href = "web-design.html?reverse=true" });
+          }
+        }
+      }
+    }, { passive: false });
+
+    let touchStartY = 0;
+    window.addEventListener("touchstart", (e) => { touchStartY = e.touches[0].clientY; });
+    window.addEventListener("touchend", (e) => {
+      if (isNavigating) return;
+      const deltaY = e.changedTouches[0].clientY - touchStartY;
+      if (deltaY < -100) {
+        if (currentState === 1) {
+          currentState = 2;
+          gsap.to(".top-title", { opacity: 1, y: 0, duration: 1.4, ease: "power2.out" });
+          gsap.to(".left-panel", { opacity: 1, y: "-50%", duration: 1.4, ease: "power2.out", delay: 0.3 });
+          gsap.to(".right-panel", { opacity: 1, x: 0, duration: 1.4, ease: "power2.out", delay: 0.5 });
+          if (letters.length > 0) gsap.fromTo(letters, { y: -50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, stagger: 0.04, ease: "back.out(2)" });
+        } else if (currentState === 2) {
+          isNavigating = true;
+          gsap.to("body", { x: "-100vw", opacity: 0, duration: 1.2, ease: "power2.inOut", onComplete: () => window.location.href = "precificacao.html" });
+        }
+      } else if (deltaY > 100) {
+        if (currentState === 2) {
+          currentState = 1;
+          gsap.to(uiElements, { opacity: 0, duration: 1.0, ease: "power2.inOut" });
+        } else if (currentState === 1) {
+          isNavigating = true;
+          gsap.to("body", { scale: 0.9, opacity: 0, duration: 0.8, ease: "power2.inOut", onComplete: () => { window.location.href = "web-design.html?reverse=true"; } });
+        }
+      }
+    });
+
+    const suppressWarnings = () => {
+      document.querySelectorAll('spline-viewer').forEach((viewer) => {
+        if (viewer.shadowRoot) {
+          if (!viewer.shadowRoot.querySelector('#hide-warnings-style')) {
+            const style = document.createElement('style');
+            style.id = 'hide-warnings-style';
+            style.textContent = `
+              #warning, .warning, [id*="warning"], [class*="warning"],
+              #file-protocol-warning, .file-protocol-warning,
+              #error, .error, [id*="error"], [class*="error"],
+              #local-warning, .local-warning,
+              #logo, a#logo, #logo-container, .logo, a[href*="spline.design"],
+              div[style*="background-color: rgb(255, 230, 230)"],
+              div[style*="background-color: rgb(255, 200, 200)"],
+              div[style*="z-index: 1000"] {
+                display: none !important;
+                visibility: hidden !important;
+                opacity: 0 !important;
+                pointer-events: none !important;
+              }
+            `;
+            viewer.shadowRoot.appendChild(style);
+          }
+
+          // Direct removal of logo elements
+          viewer.shadowRoot.querySelectorAll('a').forEach(a => {
+            if (a.href && a.href.includes('spline.design')) {
+              a.remove();
+            }
+          });
+          viewer.shadowRoot.querySelectorAll('#logo, [id*="logo"], [class*="logo"]').forEach(el => {
+            el.remove();
+          });
+
+          viewer.shadowRoot.querySelectorAll('div').forEach(div => {
+            const text = div.textContent.toLowerCase();
+            if (text.includes('locally') || text.includes('web server') || text.includes('protocol') || text.includes('warning')) {
+              div.style.display = 'none';
+              div.style.pointerEvents = 'none';
+            }
+          });
+        }
+      });
+    };
+    setInterval(suppressWarnings, 100);
+  </script>
+</body>
+</html>

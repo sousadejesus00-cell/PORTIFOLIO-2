@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Precificação — Oryzo</title>
+  <meta name="description" content="Escolha o plano ideal para sua marca. Precificação simples e transparente.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="nav.js" defer></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #050505;
+      --bg-card:    #0a0a0a;
+      --border:     #27272a;
+      --primary:    #ffffff;
+      --primary-fg: #000000;
+      --fg:         #ffffff;
+      --fg-muted:   #a1a1aa;
+      --muted-bg:   #18181b;
+      --check:      #ffffff;
+      --radius:     1rem;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding: 5rem 1.5rem 6rem;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 3.5rem;
+    }
+
+    .header h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: var(--fg);
+      margin-bottom: 0.9rem;
+    }
+
+    .header p {
+      font-size: 0.95rem;
+      color: var(--fg-muted);
+      line-height: 1.7;
+    }
+
+    /* ── Toggle ── */
+    .toggle-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 3rem;
+    }
+
+    .toggle {
+      position: relative;
+      display: flex;
+      background: var(--muted-bg);
+      border-radius: 999px;
+      padding: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .toggle-pill {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      background: var(--primary);
+      border-radius: 999px;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1),
+                  width   0.35s cubic-bezier(0.34,1.56,0.64,1);
+      pointer-events: none;
+    }
+
+    .toggle-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0.5rem 1.4rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--fg-muted);
+      transition: color 0.25s;
+      white-space: nowrap;
+    }
+
+    .toggle-btn.active { color: var(--primary-fg); }
+
+    .badge-save {
+      display: inline-block;
+      margin-left: 0.35rem;
+      font-size: 0.75rem;
+    }
+
+    /* ── Cards grid ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(285px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      align-items: stretch;
+    }
+
+    @media (min-width: 1024px) {
+      .cards { grid-template-columns: repeat(3,1fr); }
+    }
+
+    /* ── Card ── */
+    .card {
+      position: relative;
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 3rem 2rem 2rem;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(40px);
+      border: 1px solid var(--border);
+    }
+
+    /* Popular Card */
+    .card.popular {
+      border: 2px solid var(--primary);
+    }
+
+    /* Popular badge */
+    .popular-badge {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.4rem 1.2rem;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+    }
+
+    .popular-badge svg { width: 14px; height: 14px; fill: currentColor; }
+
+    .card-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--fg);
+    }
+
+    .card-desc {
+      font-size: 0.875rem;
+      color: var(--fg-muted);
+      text-align: center;
+      margin-top: 0.75rem;
+      line-height: 1.5;
+      min-height: 3.5rem;
+    }
+
+    /* ── Price block ── */
+    .price-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      margin-top: 2rem;
+      min-height: 60px;
+      position: relative;
+    }
+
+    .currency {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--fg);
+      transition: opacity 0.4s ease;
+    }
+
+    .price-value {
+      font-size: 4rem;
+      font-weight: 800;
+      color: var(--fg);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      transition: opacity 0.4s ease;
+    }
+
+    .price-period {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--fg-muted);
+      transition: opacity 0.4s ease;
+      align-self: flex-end;
+      padding-bottom: 0.6rem;
+    }
+
+    /* "A combinar" text shown in annual mode */
+    .price-combinar {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--fg);
+      opacity: 0;
+      position: absolute;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      letter-spacing: -0.02em;
+    }
+
+    .billing-label {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--fg-muted);
+      margin-top: 1rem;
+      min-height: 1rem;
+      transition: opacity 0.4s ease;
+    }
+
+    /* ── Annual mode ── */
+    .annual-mode .currency,
+    .annual-mode .price-value,
+    .annual-mode .price-period {
+      opacity: 0;
+    }
+
+    .annual-mode .price-combinar {
+      opacity: 0.5; /* Efeito de transparência/esmaecido */
+    }
+
+    .annual-mode .billing-label {
+      opacity: 0;
+    }
+
+    /* ── Features list ── */
+    .features {
+      list-style: none;
+      margin-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      flex: 1;
+    }
+
+    .features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--fg-muted);
+      line-height: 1.5;
+    }
+
+    .features li svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--check);
+    }
+
+    /* ── CTA ── */
+    .cta-btn {
+      display: block;
+      width: 100%;
+      margin-top: 2.5rem;
+      padding: 0.8rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: 1px solid var(--border);
+    }
+
+    .cta-btn:active { transform: translateY(0); }
+
+    .cta-btn.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    
+    .cta-btn.primary:hover {
+      background: #e4e4e7;
+      border-color: #e4e4e7;
+    }
+
+    .cta-btn.outline {
+      background: transparent;
+      color: var(--fg);
+    }
+
+    .cta-btn.outline:hover { 
+      background: var(--muted-bg); 
+    }
+
+    /* ── Popular card elevated on desktop ── */
+    @media (min-width: 1024px) {
+      .card.popular {
+        transform: translateY(-16px) !important;
+      }
+      .card.popular.entered {
+        transform: translateY(-16px) !important;
+      }
+    }
+
+    /* ── Footer ── */
+    .footer-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--fg-muted);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="starfield"></canvas>
+
+  <div class="page">
+
+    <div class="header" id="pricing-header">
+      <h1>Encontre o Plano Ideal</h1>
+      <p>Escolha o pacote perfeito para as necessidades da sua marca e comece a crescer hoje.</p>
+    </div>
+
+    <div class="toggle-wrap">
+      <div class="toggle" id="toggle">
+        <div class="toggle-pill" id="toggle-pill"></div>
+        <button class="toggle-btn active" id="btn-monthly" onclick="setMonthly(true)">Mensal</button>
+        <button class="toggle-btn" id="btn-annual" onclick="setMonthly(false)">
+          Anual <span class="badge-save">(Sob consulta)</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="cards" id="cards">
+
+      <!-- Plano Básico / Bronze -->
+      <div class="card" data-index="0">
+        <div class="card-name">Plano Básico</div>
+        <div class="card-desc">Ideal para empresas que desejam iniciar sua presença digital com um visual profissional.</div>
+
+        <div class="price-wrap">
+          <span class="currency">R$</span>
+          <span class="price-value">600</span>
+          <span class="price-period">/ mês</span>
+          <span class="price-combinar">A combinar</span>
+        </div>
+        <div class="billing-label">Cobrado mensalmente</div>
+
+        <ul class="features">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>10 posts para redes sociais</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Design personalizado</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Legendas básicas</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Organização visual do perfil</li>
+        </ul>
+
+        <a href="#" class="cta-btn outline">Começar Agora</a>
+      </div>
+
+      <!-- Plano Prata (popular) -->
+      <div class="card popular" data-index="1">
+        <div class="popular-badge">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Mais Popular
+        </div>
+        <div class="card-name">Plano Prata</div>
+        <div class="card-desc">Para marcas que precisam de posicionamento estratégico e identidade visual mais forte.</div>
+
+        <div class="price-wrap">
+          <span class="currency">R$</span>
+          <span class="price-value">1.500</span>
+          <span class="price-period">/ mês</span>
+          <span class="price-combinar">A combinar</span>
+        </div>
+        <div class="billing-label">Cobrado mensalmente</div>
+
+        <ul class="features">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Gestão de social media</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>15 posts mensais</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Identidade visual completa</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Design estratégico</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Landing page profissional</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Direcionamento visual da marca</li>
+        </ul>
+
+        <a href="#" class="cta-btn primary">Começar Agora</a>
+      </div>
+
+      <!-- Plano Ouro -->
+      <div class="card" data-index="2">
+        <div class="card-name">Plano Ouro</div>
+        <div class="card-desc">Valor variável conforme complexidade e dificuldade do projeto.</div>
+
+        <div class="price-wrap">
+          <div style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center; margin-right: 0.2rem;">
+            <span style="font-size: 0.65rem; color: var(--fg-muted); line-height: 1; margin-bottom: 0.2rem;">A partir de</span>
+            <span class="currency">R$</span>
+          </div>
+          <span class="price-value">4.500</span>
+          <span class="price-period">/ mês</span>
+          <span class="price-combinar">A combinar</span>
+        </div>
+        <div class="billing-label">Por projeto</div>
+
+        <ul class="features">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Social media completo</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Identidade visual premium</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Criação de páginas completas e interativas</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Efeitos 3D e animações modernas</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Estratégia de conteúdo</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Planejamento visual</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Interação com o público e resposta de comentários</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Suporte criativo contínuo</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Desenvolvimento visual avançado e experiências imersivas</li>
+        </ul>
+
+        <a href="#" class="cta-btn outline">Falar com Vendas</a>
+      </div>
+
+    </div>
+
+    <p class="footer-note">Todos os planos incluem suporte durante o período contratado. Sem taxas ocultas.</p>
+
+  </div>
+
+  <script>
+    // ── STARFIELD ──
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let mouse = { x: null, y: null };
+
+    function resize() {
+      canvas.width  = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initStars(count = 160) {
+      stars = [];
+      for (let i = 0; i < count; i++) {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * canvas.height;
+        stars.push({ x, y, ox: x, oy: y, vx: 0, vy: 0,
+          r: 0.5 + Math.random() * 1.5,
+          alpha: Math.random(),
+          dalpha: (Math.random() * 0.006 + 0.002) * (Math.random() < 0.5 ? 1 : -1),
+        });
+      }
+    }
+
+    function animateStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.alpha += s.dalpha;
+        if (s.alpha > 1 || s.alpha < 0) s.dalpha *= -1;
+        s.alpha = Math.max(0, Math.min(1, s.alpha));
+
+        if (mouse.x !== null) {
+          const dx = mouse.x - s.ox, dy = mouse.y - s.oy;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < 260) {
+            const f = (1 - dist/260) * 0.22;
+            s.vx += dx * f; s.vy += dy * f;
+          }
+        }
+        s.vx += (s.ox - s.x) * 0.06;
+        s.vy += (s.oy - s.y) * 0.06;
+        s.vx *= 0.82; s.vy *= 0.82;
+        s.x += s.vx; s.y += s.vy;
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255,255,255,${s.alpha * 0.65})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateStars);
+    }
+
+    window.addEventListener('resize', () => { resize(); initStars(); });
+    window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    window.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+    resize(); initStars(); animateStars();
+
+    // ── TOGGLE ──
+    let isMonthly = true;
+    const pill = document.getElementById('toggle-pill');
+    const btnM = document.getElementById('btn-monthly');
+    const btnA = document.getElementById('btn-annual');
+
+    function updatePill(btn) {
+      pill.style.width     = btn.offsetWidth + 'px';
+      pill.style.transform = `translateX(${btn.offsetLeft - 4}px)`;
+    }
+
+    window.addEventListener('load', () => updatePill(btnM));
+
+    function setMonthly(val) {
+      if (isMonthly === val) return;
+      isMonthly = val;
+
+      btnM.classList.toggle('active',  val);
+      btnA.classList.toggle('active', !val);
+      updatePill(val ? btnM : btnA);
+
+      // Toggle annual-mode class on all cards
+      document.querySelectorAll('.card').forEach(c => {
+        c.classList.toggle('annual-mode', !val);
+      });
+
+      // Confetti on annual
+      if (!val) {
+        const rect = btnA.getBoundingClientRect();
+        confetti({
+          particleCount: 90,
+          spread: 75,
+          origin: {
+            x: (rect.left + rect.width/2) / window.innerWidth,
+            y: (rect.top  + rect.height/2) / window.innerHeight,
+          },
+          colors: ['#ffffff'],
+          ticks: 280, gravity: 1.1, decay: 0.94, startVelocity: 26,
+        });
+      }
+    }
+
+    // ── GSAP card entrance ──
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.querySelectorAll('.card').forEach((card, i) => {
+      gsap.to(card, {
+        opacity: 1,
+        y: card.classList.contains('popular') && window.innerWidth >= 1024 ? -20 : 0,
+        duration: 0.7,
+        ease: 'power3.out',
+        delay: 0.15 + i * 0.12,
+        scrollTrigger: { trigger: card, start: 'top 90%' },
+        onComplete: () => card.classList.add('entered'),
+      });
+    });
+
+    gsap.from('#pricing-header', { opacity: 0, y: -16, duration: 0.7, ease: 'power2.out', delay: 0.1 });
+    gsap.from('.toggle-wrap',    { opacity: 0, y: 10,  duration: 0.6, ease: 'power2.out', delay: 0.3 });
+
+    // Slide-in on load
+    gsap.set("body", { x: "100vw", opacity: 0 });
+    gsap.to("body", { x: "0vw", opacity: 1, duration: 1, ease: "power2.inOut", clearProps: "transform,opacity" });
+
+    // Scroll restoration manual to prevent browser scroll memory issues
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+
+    // Scroll transition back to web-design.html
+    let accumulatedScrollUp = 0;
+    let isNavigatingBack = false;
+    let lastScrollTime = 0;
+
+    // Track scroll events when not at 0 to record last scroll time
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 0) {
+        lastScrollTime = Date.now();
+      }
+    }, { passive: true });
+
+    window.addEventListener('wheel', (e) => {
+      if (window.scrollY === 0 && e.deltaY < 0) {
+        // If the user recently scrolled from a non-zero position to 0 (within last 500ms),
+        // ignore the event to allow wheel momentum to dissipate normally.
+        if (Date.now() - lastScrollTime < 500) {
+          accumulatedScrollUp = 0;
+          return;
+        }
+
+        if (isNavigatingBack) return;
+        accumulatedScrollUp += e.deltaY;
+        if (accumulatedScrollUp < -150) {
+          isNavigatingBack = true;
+          gsap.to("body", {
+            x: "100vw",
+            opacity: 0,
+            duration: 1,
+            ease: "power2.inOut",
+            onComplete: () => {
+              window.location.href = "identidade-visual.html?reverse=true";
+            }
+          });
+        }
+      } else {
+        accumulatedScrollUp = 0;
+      }
+    });
+
+    // Touch swipe transition back to identidade-visual.html
+    let touchStartY = 0;
+    let touchStartScrollY = 0;
+    window.addEventListener("touchstart", (e) => {
+      touchStartY = e.touches[0].clientY;
+      touchStartScrollY = window.scrollY;
+    }, { passive: true });
+
+    window.addEventListener("touchend", (e) => {
+      // Only navigate back if we started the touch gesture at the top (scrollY === 0)
+      if (touchStartScrollY === 0 && window.scrollY === 0) {
+        const touchEndY = e.changedTouches[0].clientY;
+        const deltaY = touchEndY - touchStartY; // positive means swiping down (scroll up)
+        if (deltaY > 100 && !isNavigatingBack) {
+          isNavigatingBack = true;
+          gsap.to("body", {
+            x: "100vw",
+            opacity: 0,
+            duration: 1,
+            ease: "power2.inOut",
+            onComplete: () => {
+              window.location.href = "identidade-visual.html?reverse=true";
+            }
+          });
+        }
+      }
+    }, { passive: true });
+  </script>
+
+</body>
+</html>

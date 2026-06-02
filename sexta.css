@@ -1,0 +1,29 @@
+body, html {
+  margin: 0;
+  padding: 0;
+  background-color: #000000;
+  color: #ffffff;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+/* Styling for word reveal */
+.reveal-word {
+  position: relative;
+  display: inline-block;
+}
+.reveal-word-bg {
+  opacity: 0.15;
+  color: #ffffff;
+}
+.reveal-word-fg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  color: #ffffff;
+  transition: opacity 0.3s ease;
+}
+
+spline-viewer::part(logo) {
+  display: none !important;
+}

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design — Oryzo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="nav.js" defer></script>
+  <style>
+    body, html {
+        margin: 0;
+        padding: 0;
+        background-color: #000000;
+        color: #ffffff;
+        overflow-x: hidden;
+    }
+    .char-wrap {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+    }
+    .char-bg {
+      display: inline-block;
+      opacity: 0.2;
+      transform: translateY(0%);
+    }
+    .char-fg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: inline-block;
+      opacity: 1;
+      transform: translateY(110%);
+    }
+    
+    /* Standard CSS definitions for the Image Grid to prevent Tailwind JIT issues */
+    .image-grid-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+      overflow: hidden;
+      max-width: 500px;
+      width: 100%;
+      height: 650px;
+      border-radius: 1.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      background-color: transparent;
+      position: relative;
+    }
+    
+    .slide-image-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      transition: filter 0.3s ease;
+    }
+    .slide-image-wrapper:hover {
+      filter: brightness(1.05);
+    }
+    .slide-image-wrapper.active {
+      clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    }
+    .slide-image-wrapper img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain !important;
+    }
+
+    /* Lightbox Modal CSS */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #lightbox.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #lightbox-img {
+      max-height: 90vh;
+      max-width: 90vw;
+      object-fit: contain;
+      border-radius: 0.75rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #lightbox.active #lightbox-img {
+      transform: scale(1);
+    }
+    #close-lightbox {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 2.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+    #close-lightbox:hover {
+      color: #fff;
+    }
+  </style>
+</head>
+<body class="bg-black text-white m-0 font-sans">
+
+  <div class="min-h-screen place-content-center p-6 md:px-12 flex flex-col justify-center">
+    <div class="w-full text-center mb-10 md:mb-16">
+      <h1 class="text-4xl md:text-5xl font-bold uppercase tracking-[0.2em] text-white">
+        Serviço de Design
+      </h1>
+    </div>
+    
+    <div class="flex flex-wrap items-center justify-evenly gap-6 md:gap-12 w-full">
+      
+      <!-- Text List -->
+      <div id="services-list" class="flex flex-col space-y-2 md:space-y-4">
+        <!-- Injected via JS -->
+      </div>
+      
+      <!-- Image Wrap -->
+      <div class="image-grid-container">
+        <div id="img-0" class="slide-image-wrapper active">
+          <img src="assents05/Prime prime contabilidade.jpeg" alt="Prime" />
+        </div>
+        <div id="img-1" class="slide-image-wrapper">
+          <img src="assents05/Saga nissan.jpeg" alt="Saga Nissan" />
+        </div>
+        <div id="img-2" class="slide-image-wrapper">
+          <img src="assents05/TABACARIA HASH.jpeg" alt="Tabacaria Hash" />
+        </div>
+        <div id="img-3" class="slide-image-wrapper">
+          <img src="assents05/Prime contabilidade .jpeg" alt="Prime Contabilidade" />
+        </div>
+        <div id="img-4" class="slide-image-wrapper">
+          <img src="assents05/Saga jeap.jpeg" alt="Saga Jeep" />
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox">
+    <button id="close-lightbox" aria-label="Fechar">&times;</button>
+    <img id="lightbox-img" src="" alt="Visualização Completa" />
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="page-transition.js"></script>
+  <script src="quinta.js"></script>
+</body>
+</html>

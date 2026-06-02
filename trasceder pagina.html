@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shadway Gallery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body, html { 
+        margin: 0; 
+        padding: 0; 
+        width: 100%; 
+        height: 100%; 
+        overflow: hidden; 
+        background-color: #000; 
+    }
+    #canvas-container { 
+        width: 100%; 
+        height: 100%; 
+        position: absolute; 
+        top: 0; 
+        left: 0; 
+        z-index: 1; 
+    }
+    .ui-layer { 
+        z-index: 10; 
+        pointer-events: none; 
+    }
+  </style>
+</head>
+<body class="bg-black">
+  <div id="canvas-container"></div>
+  
+  <div id="journey-title" class="ui-layer absolute inset-0 flex flex-col items-center justify-center text-center px-4 text-white">
+    <h2 class="text-3xl md:text-5xl font-semibold tracking-tight mb-4">
+      Vamos começar a nossa jornada
+    </h2>
+  </div>
+
+  <div class="ui-layer absolute bottom-10 left-0 right-0 text-center font-mono uppercase text-[11px] font-semibold text-white hidden">
+    <p>Use mouse wheel, arrow keys, or touch to navigate</p>
+    <p class="opacity-60">Auto-play resumes after 3 seconds of inactivity</p>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="page-transition.js"></script>
+  <script src="terceira.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    // Initial page transition
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('reverse') === 'true') {
+        pageEnterFromTop();
+        window.history.replaceState({}, document.title, window.location.pathname);
+    } else {
+        pageEnterFromBelow();
+    }
+
+    // Fallback navigation with wheel using a very high threshold so it doesn't break the gallery
+    let accumulatedScrollUp = 0;
+    let accumulatedScrollDown = 0;
+    let isNavigating = false;
+
+    window.addEventListener('wheel', (e) => {
+      if (isNavigating) return;
+      if (e.deltaY < 0) {
+        accumulatedScrollUp += Math.abs(e.deltaY);
+        accumulatedScrollDown = 0;
+      } else {
+        accumulatedScrollDown += e.deltaY;
+        accumulatedScrollUp = 0;
+      }
+      
+      if (accumulatedScrollUp > 2500) {
+        isNavigating = true;
+        pageExitToTop("habilidades.html?reverse=true");
+      } else if (accumulatedScrollDown > 2500) {
+        isNavigating = true;
+        pageExitToBack("design.html");
+      }
+    }, { passive: true });
+
+    // Touch support for navigation
+    let touchStartY = 0;
+    window.addEventListener("touchstart", (e) => {
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    
+    window.addEventListener("touchend", (e) => {
+        if (isNavigating) return;
+        const touchEndY = e.changedTouches[0].clientY;
+        const deltaY = touchStartY - touchEndY; // positive = swipe up = scroll down (forward)
+        
+        if (deltaY > 150) { // swipe up (forward)
+            isNavigating = true;
+            pageExitToBack("design.html");
+        } else if (deltaY < -150) { // swipe down (backward)
+            isNavigating = true;
+            pageExitToTop("habilidades.html?reverse=true");
+        }
+    }, { passive: true });
+  </script>
+</body>
+</html>

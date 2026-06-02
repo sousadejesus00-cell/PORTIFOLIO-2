@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bem-vindo ao nosso universo — Oryzo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="segunda.css">
+  <script src="nav.js" defer></script>
+</head>
+<body class="bg-black text-white m-0 overflow-hidden h-screen w-screen font-sans">
+  <!-- Container principal -->
+  <div id="virtual-scroll-container" class="relative w-full h-full perspective-1000">
+    
+    <!-- Background video da Pagina 1 -->
+    <video autoplay loop muted playsinline class="absolute inset-0 h-full w-full object-cover z-[-1]" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260405_170732_8a9ccda6-5cff-4628-b164-059c500a2b41.mp4"></video>
+    <div class="noise-overlay pointer-events-none absolute inset-0 opacity-[0.7] mix-blend-overlay z-[-1]"></div>
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60 z-[-1]"></div>
+ 
+    <!-- Texto de Introdução (fade out no scroll) -->
+    <div id="intro-text" class="absolute z-0 flex flex-col items-center justify-center text-center pointer-events-none top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-1000">
+      <h1 class="text-2xl font-medium tracking-tight text-white md:text-4xl">Meus Projetos</h1>
+    </div>
+ 
+    <!-- Texto do Arco (fade in no scroll) -->
+    <div id="arc-content" class="absolute top-[10%] left-1/2 -translate-x-1/2 z-10 flex flex-col items-center justify-center text-center pointer-events-none px-4 opacity-0 transition-opacity duration-500">
+      <h2 class="text-3xl md:text-5xl font-semibold text-white tracking-tight mb-4">Bem-vindo ao nosso universo</h2>
+      <p class="text-sm md:text-base text-gray-300 max-w-lg leading-relaxed">
+        Aqui cada projeto é uma história, onde inovação e design se encontram para criar experiências únicas.
+      </p>
+    </div>
+
+    <!-- Container das Cartas (O centro da tela é 0,0) -->
+    <div id="cards-container" class="absolute top-1/2 left-1/2 w-0 h-0 z-20">
+      <!-- Cartas injetadas via JavaScript -->
+    </div>
+
+  </div>
+
+  <script src="page-transition.js"></script>
+  <script src="segunda.js"></script>
+</body>
+</html>

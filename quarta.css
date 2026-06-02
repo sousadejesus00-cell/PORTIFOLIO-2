@@ -1,0 +1,31 @@
+body {
+    margin: 0;
+    overflow: hidden;
+    background-color: black;
+}
+
+.perspective-\[1000px\] {
+    perspective: 1000px;
+}
+
+.orbit-node {
+    position: absolute;
+    /* transition left and top for smoothness if needed, but JS handles rotation */
+}
+
+.energy-ring {
+    background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+    pointer-events: none;
+}
+
+/* Custom Scrollbar for small inner items if ever needed */
+::-webkit-scrollbar {
+    width: 4px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
